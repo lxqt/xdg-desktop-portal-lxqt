@@ -37,6 +37,11 @@ Q_LOGGING_CATEGORY(XdgDesktopPortalLxqt, "xdp-lxqt")
 
 int main(int argc, char *argv[])
 {
+    if (qEnvironmentVariableIsEmpty("DISPLAY")) {
+        qCDebug(XdgDesktopPortalLxqt) << "Cannot open display";
+        return 1;
+    }
+
     QCoreApplication::setAttribute(Qt::AA_DisableSessionManager);
     QApplication a{argc, argv};
     a.setApplicationName(QStringLiteral("xdg-desktop-portal-lxqt"));
