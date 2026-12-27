@@ -56,5 +56,10 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    // Quit when the session bus goes away, otherwise the process is left running forever.
+    sessionBus.connect(QString(), QStringLiteral("/org/freedesktop/DBus/Local"),
+                       QStringLiteral("org.freedesktop.DBus.Local"), QStringLiteral("Disconnected"),
+                       &a, SLOT(quit()));
+
     return a.exec();
 }
