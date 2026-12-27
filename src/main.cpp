@@ -39,11 +39,12 @@ Q_LOGGING_CATEGORY(XdgDesktopPortalLxqt, "xdp-lxqt")
 
 static QtMessageHandler defaultMessageHandler = nullptr;
 
-// Without a usable display, Qt aborts inside the QApplication constructor. Exit cleanly instead.
+// Without a usable display, no platform plugin is loaded and Qt aborts inside the QApplication
+// constructor. Exit cleanly instead.
 static void exitOnFatal(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
     defaultMessageHandler(type, context, msg);
-    if (type == QtFatalMsg)
+    if (type == QtFatalMsg && QGuiApplication::platformName().isEmpty())
         _exit(1);
 }
 
