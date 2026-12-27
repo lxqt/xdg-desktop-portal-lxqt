@@ -31,14 +31,28 @@
 #include <QDBusConnection>
 #include <QLoggingCategory>
 
+#include <unistd.h>
+
 #include "desktopportal.h"
 
 Q_LOGGING_CATEGORY(XdgDesktopPortalLxqt, "xdp-lxqt")
 
+static QtMessageHandler defaultMessageHandler = nullptr;
+
+// Without a usable display, Qt aborts inside the QApplication constructor. Exit cleanly instead.
+static void exitOnFatal(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    defaultMessageHandler(type, context, msg);
+    if (type == QtFatalMsg)
+        _exit(1);
+}
+
 int main(int argc, char *argv[])
 {
     QCoreApplication::setAttribute(Qt::AA_DisableSessionManager);
+    defaultMessageHandler = qInstallMessageHandler(exitOnFatal);
     QApplication a{argc, argv};
+    qInstallMessageHandler(defaultMessageHandler);
     a.setApplicationName(QStringLiteral("xdg-desktop-portal-lxqt"));
     a.setQuitOnLastWindowClosed(false);
 
